@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CLIP AI Copy Tool</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: linear-gradient(to bottom right, #cc33ff, #6699ff);
+      color: #222;
+    }
+
+    body.dark-mode {
+      background: #121212;
+      color: #eee;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: white;
+      padding: 1.25rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .dark-mode .header {
+      background-color: #1e1e1e;
+    }
+
+    .logo {
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+
+    .mode-label {
+      background-color: #222;
+      color: white;
+      padding: 0.5rem 1.1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .container {
+      padding: 2.25rem;
+      max-width: 860px;
+      margin: 2.25rem auto;
+      background-color: white;
+      border-radius: 20px;
+      box-shadow: 0 6px 22px rgba(0,0,0,0.15);
+    }
+
+    .dark-mode .container {
+      background-color: #2a2a2a;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.9rem;
+      font-size: 1rem;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      font-weight: bold;
+    }
+
+    .dark-mode input,
+    .dark-mode select,
+    .dark-mode textarea,
+    .dark-mode button {
+      background-color: #333;
+      color: white;
+      border: 1px solid #555;
+    }
+
+    textarea {
+      height: 260px;
+      resize: vertical;
+      font-family: monospace;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .floating-copy {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #222;
+      color: white;
+      font-size: 1.5rem;
+      padding: 0.7rem 1rem;
+      border-radius: 50%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      cursor: pointer;
+      z-index: 1000;
+    }
+
+    .dark-mode .floating-copy {
+      background-color: #555;
+    }
+
+    #textStats {
+      position: absolute;
+      bottom: 8px;
+      right: 16px;
+      font-size: 0.8rem;
+      color: rgba(0,0,0,0.4);
+    }
+
+    .dark-mode #textStats {
+      color: rgba(255,255,255,0.4);
+    }
+
+    #smartCopy h4 {
+      margin-bottom: 0.5rem;
+      color: #222;
+    }
+
+    .dark-mode #smartCopy h4 {
+      color: #eee;
+    }
+
+    #smartCopy button {
+      width: auto;
+      margin-right: 5px;
+      margin-top: 5px;
+      display: inline-block;
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      background-color: #cc33ff;
+      color: white;
+    }
+
+    .dark-mode #smartCopy button {
+      background-color: #6699ff;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      padding: 10px 14px;
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">CLIP</div>
+    <div class="mode-label" onclick="toggleDarkMode()">Dark Mode</div>
+  </div>
+
+  <div class="container">
+    <input type="password" id="password" placeholder="Enter password">
+    <input type="checkbox" onclick="togglePasswordVisibility()"> Show Password
+    <button onclick="checkPassword()">Enter</button>
+
+    <div id="toolSection" class="hidden">
+      <input type="file" id="fileUpload" accept=".txt,.pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" onchange="handleFileUpload()">
+
+      <div style="position: relative;">
+        <textarea id="fileContent" placeholder="or paste something here......" oninput="updateStats(); extractSmartCopies(this.value)"></textarea>
+        <div id="textStats">0 lines • 0 chars</div>
+      </div>
+
+      <button onclick="pasteFromClipboard()">Paste from clipboard</button>
+
+      <label for="cutType">Cut Type</label>
+      <select id="cutType">
+        <option value="none">None</option>
+        <option value="chars">Trim by Characters</option>
+        <option value="lines">Trim by Lines</option>
+      </select>
+
+      <label for="cutAmount">Amount to Keep</label>
+      <input type="number" id="cutAmount" placeholder="e.g. 50">
+
+      <label for="cutDirection">Cut Direction</label>
+      <select id="cutDirection">
+        <option value="top">▲ From Top</option>
+        <option value="bottom">▼ From Bottom</option>
+      </select>
+
+      <button onclick="cutContent()">Apply Cut</button>
+      <button onclick="downloadFile()">Download Result</button>
+
+      <div id="smartCopy" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+
+  <div class="floating-copy" onclick="copyToClipboard()" title="Copy text">📋</div>
+  <div id="toast"></div>
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+
+  <script>
+    // Password
+    function checkPassword() {
+      const pw = document.getElementById("password").value;
+      if (pw.length >= 4) {
+        document.getElementById("toolSection").classList.remove("hidden");
+      } else {
+        alert("Password must be at least 4 characters.");
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const pwField = document.getElementById("password");
+      pwField.type = pwField.type === "password" ? "text" : "password";
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+    }
+
+    // Stats
+    function updateStats() {
+      const box = document.getElementById("fileContent");
+      const text = box.value;
+      const lines = text ? text.split("\n").length : 0;
+      const chars = text.length;
+      document.getElementById("textStats").textContent = `${lines} lines • ${chars} chars`;
+    }
+
+    // Clipboard
+    function pasteFromClipboard() {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText()
+          .then(text => {
+            setContent(text);
+          })
+          .catch(err => alert("Clipboard access failed: " + err));
+      } else {
+        alert("Your browser does not support clipboard API.");
+      }
+    }
+
+    function copyToClipboard() {
+      const content = document.getElementById("fileContent").value;
+      if (!content) { alert("Nothing to copy."); return; }
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(content)
+          .then(() => showToast("Text copied"))
+          .catch(() => alert("Copy failed."));
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = content;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        showToast("Text copied (fallback)");
+      }
+    }
+
+    // File Upload
+    async function handleFileUpload() {
+      const file = document.getElementById("fileUpload").files[0];
+      if (!file) return;
+
+      const name = file.name.toLowerCase();
+      const type = file.type;
+
+      if (type.startsWith("text/") || name.endsWith(".txt")) {
+        const text = await file.text();
+        setContent(text);
+      }
+    }
+
+    function setContent(text) {
+      document.getElementById("fileContent").value = text || "";
+      updateStats();
+      extractSmartCopies(text);
+    }
+
+    // Smart Copy
+    function extractSmartCopies(text) {
+      const container = document.getElementById("smartCopy");
+      container.innerHTML = "";
+      if (!text.trim()) return;
+
+      container.innerHTML = "<h4>Smart Copy Suggestions:</h4>";
+
+      const emailPattern   = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
+      const phonePattern   = /\+?\d{10,15}\b/g;
+      const bookingPattern = /\b[A-Z0-9]{6,10}\b/g;
+
+      const emails   = text.match(emailPattern)   || [];
+      const phones   = text.match(phonePattern)   || [];
+      const bookings = text.match(bookingPattern) || [];
+
+      const groups = [
+        {label: "Emails",    items: emails},
+        {label: "Phones",    items: phones},
+        {label: "Bookings",  items: bookings}
+      ];
+
+      groups.forEach(g => {
+        if (!g.items.length) return;
+        g.items.forEach(item => {
+          const btn = document.createElement("button");
+          btn.textContent = `${g.label}: ${item}`;
+          btn.onclick = () => {
+            navigator.clipboard.writeText(item).then(() => {
+              showToast(`${g.label} copied`);
+            });
+          };
+          container.appendChild(btn);
+        });
+      });
+    }
+
+    // Download
+    function downloadFile() {
+      const content = document.getElementById("fileContent").value;
+      if (!content) { alert("Nothing to download."); return; }
+      const blob = new Blob([content], { type:"text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "processed_file.txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("File downloaded");
+    }
+
+    // Toast
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1400);
+    }
+  </script>
+</body>
+</html>
