@@ -297,44 +297,45 @@
       extractSmartCopies(text);
     }
 
-    // Smart Copy
-    function extractSmartCopies(text) {
-      const container = document.getElementById("smartCopy");
-      container.innerHTML = "";
-      if (!text.trim()) return;
+   // Smart Copy
+function extractSmartCopies(text) {
+  const container = document.getElementById("smartCopy");
+  container.innerHTML = "";
+  if (!text.trim()) return;
 
-      container.innerHTML = "<h4>Smart Copy Suggestions:</h4>";
+  container.innerHTML = "<h4>Smart Copy Suggestions:</h4>";
 
-      const emailPattern   = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
-      const phonePattern   = /\+?\d{10,15}\b/g;
-      const bookingPattern = /\b[A-Z0-9]{6,10}\b/g;
- const hashtagloopsPattern = /\b[A-Z0-9]{6,10}\b/g;#fyp
+  const emailPattern   = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
+  const phonePattern   = /\+?\d{10,15}\b/g;
+  const bookingPattern = /\b[A-Z0-9]{6,10}\b/g;
+  const hashtagPattern = /#[A-Za-z0-9_]+/g; // detects hashtags like #fyp, #android
 
-      const emails   = text.match(emailPattern)   || [];
-      const phones   = text.match(phonePattern)   || [];
-      const bookings = text.match(bookingPattern) || [];
-      const social media hashtag loops= text.match(emailPattern)   || [];
+  const emails    = text.match(emailPattern)   || [];
+  const phones    = text.match(phonePattern)   || [];
+  const bookings  = text.match(bookingPattern) || [];
+  const hashtags  = text.match(hashtagPattern) || [];
 
-      const groups = [
-        {label: "Emails",    items: emails},
-        {label: "Phones",    items: phones},
-        {label: "Bookings",  items: bookings}
-      ];
+  const groups = [
+    {label: "Emails",    items: emails},
+    {label: "Phones",    items: phones},
+    {label: "Bookings",  items: bookings},
+    {label: "Hashtags",  items: hashtags}
+  ];
 
-      groups.forEach(g => {
-        if (!g.items.length) return;
-        g.items.forEach(item => {
-          const btn = document.createElement("button");
-          btn.textContent = `${g.label}: ${item}`;
-          btn.onclick = () => {
-            navigator.clipboard.writeText(item).then(() => {
-              showToast(`${g.label} copied`);
-            });
-          };
-          container.appendChild(btn);
+  groups.forEach(g => {
+    if (!g.items.length) return;
+    g.items.forEach(item => {
+      const btn = document.createElement("button");
+      btn.textContent = `${g.label}: ${item}`;
+      btn.onclick = () => {
+        navigator.clipboard.writeText(item).then(() => {
+          showToast(`${g.label} copied`);
         });
-      });
-    }
+      };
+      container.appendChild(btn);
+    });
+  });
+}
 
     // Download
     function downloadFile() {
