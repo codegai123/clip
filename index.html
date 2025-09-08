@@ -308,10 +308,12 @@
       const emailPattern   = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
       const phonePattern   = /\+?\d{10,15}\b/g;
       const bookingPattern = /\b[A-Z0-9]{6,10}\b/g;
+ const hashtagloopsPattern = /\b[A-Z0-9]{6,10}\b/g;#fyp
 
       const emails   = text.match(emailPattern)   || [];
       const phones   = text.match(phonePattern)   || [];
       const bookings = text.match(bookingPattern) || [];
+      const social media hashtag loops= text.match(emailPattern)   || [];
 
       const groups = [
         {label: "Emails",    items: emails},
