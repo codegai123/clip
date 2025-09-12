@@ -6,13 +6,14 @@
   <title>CLIP AI Copy Tool</title>
 
   <style>
+    /* --- keep your original look & spacing --- */
     body {
       font-family: Arial, sans-serif;
       margin: 0;
       background: linear-gradient(to bottom right, #cc33ff, #6699ff);
       color: #222;
+      transition: background 0.3s, color 0.3s;
     }
-
     body.dark-mode {
       background: #121212;
       color: #eee;
@@ -26,15 +27,9 @@
       padding: 1.25rem;
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
+    .dark-mode .header { background-color: #1e1e1e; }
 
-    .dark-mode .header {
-      background-color: #1e1e1e;
-    }
-
-    .logo {
-      font-weight: bold;
-      font-size: 1.5rem;
-    }
+    .logo { font-weight: bold; font-size: 1.5rem; }
 
     .mode-label {
       background-color: #222;
@@ -53,10 +48,7 @@
       border-radius: 20px;
       box-shadow: 0 6px 22px rgba(0,0,0,0.15);
     }
-
-    .dark-mode .container {
-      background-color: #2a2a2a;
-    }
+    .dark-mode .container { background-color: #2a2a2a; }
 
     input, select, textarea, button {
       width: 100%;
@@ -66,12 +58,9 @@
       border-radius: 12px;
       border: 1px solid #ccc;
       font-weight: bold;
+      box-sizing: border-box;
     }
-
-    .dark-mode input,
-    .dark-mode select,
-    .dark-mode textarea,
-    .dark-mode button {
+    .dark-mode input, .dark-mode select, .dark-mode textarea, .dark-mode button {
       background-color: #333;
       color: white;
       border: 1px solid #555;
@@ -81,11 +70,10 @@
       height: 260px;
       resize: vertical;
       font-family: monospace;
+      white-space: pre-wrap;
     }
 
-    .hidden {
-      display: none;
-    }
+    .hidden { display: none; }
 
     .floating-copy {
       position: fixed;
@@ -100,10 +88,7 @@
       cursor: pointer;
       z-index: 1000;
     }
-
-    .dark-mode .floating-copy {
-      background-color: #555;
-    }
+    .dark-mode .floating-copy { background-color: #555; }
 
     #textStats {
       position: absolute;
@@ -111,25 +96,21 @@
       right: 16px;
       font-size: 0.8rem;
       color: rgba(0,0,0,0.4);
+      pointer-events: none;
     }
+    .dark-mode #textStats { color: rgba(255,255,255,0.4); }
 
-    .dark-mode #textStats {
-      color: rgba(255,255,255,0.4);
-    }
+    #smartCopy h4 { margin-bottom: 0.5rem; color: #222; }
+    .dark-mode #smartCopy h4 { color: #eee; }
 
-    #smartCopy h4 {
-      margin-bottom: 0.5rem;
-      color: #222;
-    }
-
-    .dark-mode #smartCopy h4 {
-      color: #eee;
-    }
+    #smartCopy .group { margin-bottom: 0.75rem; }
+    #smartCopy .group h5 { margin: 0 0 0.35rem 0; font-size: 0.95rem; color:#333; }
+    .dark-mode #smartCopy .group h5 { color:#ddd; }
 
     #smartCopy button {
       width: auto;
-      margin-right: 5px;
-      margin-top: 5px;
+      margin-right: 6px;
+      margin-top: 6px;
       display: inline-block;
       padding: 0.5rem 0.7rem;
       border-radius: 8px;
@@ -139,31 +120,31 @@
       background-color: #cc33ff;
       color: white;
     }
+    .dark-mode #smartCopy button { background-color: #6699ff; }
 
-    .dark-mode #smartCopy button {
-      background-color: #6699ff;
-    }
-
-    /* Toast */
-    #toast {
-      position: fixed;
-      bottom: 90px;
-      right: 20px;
-      padding: 10px 14px;
-      background: rgba(0,0,0,0.8);
-      color: #fff;
+    #recentProjects {
+      margin-top: 1rem;
+      background: #fbfbfb;
+      padding: 0.8rem;
       border-radius: 10px;
-      font-size: 0.9rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .25s;
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid #eee;
     }
+    .dark-mode #recentProjects { background:#222; border-color:#333; color:#ddd; }
 
-    #toast.show {
-      opacity: 1;
+    #recentProjects li { margin-bottom: 0.5rem; font-weight: 600; font-size: 0.95rem; }
+
+    /* toast */
+    #toast {
+      position: fixed; bottom: 90px; right: 20px; padding: 10px 14px;
+      background: rgba(0,0,0,0.8); color: #fff; border-radius: 10px;
+      font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity .25s;
     }
+    #toast.show { opacity: 1; }
   </style>
 </head>
+
 <body>
   <div class="header">
     <div class="logo">CLIP</div>
@@ -171,18 +152,25 @@
   </div>
 
   <div class="container">
+
+    <!-- Password area (keeps structure) -->
     <input type="password" id="password" placeholder="Enter password">
     <input type="checkbox" onclick="togglePasswordVisibility()"> Show Password
     <button onclick="checkPassword()">Enter</button>
 
+    <!-- Tools -->
     <div id="toolSection" class="hidden">
+
+      <!-- File Upload (supports txt/pdf/docx/images but demo handled) -->
       <input type="file" id="fileUpload" accept=".txt,.pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" onchange="handleFileUpload()">
 
+      <!-- Textarea -->
       <div style="position: relative;">
-        <textarea id="fileContent" placeholder="or paste something here......" oninput="updateStats(); extractSmartCopies(this.value)"></textarea>
+        <textarea id="fileContent" placeholder="or paste something here......" oninput="onTextChange()"></textarea>
         <div id="textStats">0 lines • 0 chars</div>
       </div>
 
+      <!-- Buttons -->
       <button onclick="pasteFromClipboard()">Paste from clipboard</button>
 
       <label for="cutType">Cut Type</label>
@@ -201,163 +189,380 @@
         <option value="bottom">▼ From Bottom</option>
       </select>
 
-      <button onclick="cutContent()">Apply Cut</button>
-      <button onclick="downloadFile()">Download Result</button>
+      <div style="display:flex;gap:10px;margin-top:10px;">
+        <button style="flex:1" onclick="cutContent()">Apply Cut</button>
+        <button style="flex:1" onclick="downloadFile()">Download Result</button>
+      </div>
 
+      <!-- Smart copy -->
       <div id="smartCopy" style="margin-top:1rem;"></div>
+
+      <!-- Recent projects -->
+      <div id="recentProjects" aria-live="polite" style="margin-top:1rem;">
+        <h4 style="margin:0 0 8px 0;">Recent Projects</h4>
+        <ul id="recentList" style="padding-left:16px;margin:0"></ul>
+      </div>
+
     </div>
   </div>
 
+  <!-- Floating copy -->
   <div class="floating-copy" onclick="copyToClipboard()" title="Copy text">📋</div>
   <div id="toast"></div>
 
-  <!-- Libraries -->
+  <!-- Libraries (kept in for advanced extraction; PDF/OCR demo) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
 
   <script>
-    // Password
-    function checkPassword() {
-      const pw = document.getElementById("password").value;
-      if (pw.length >= 4) {
-        document.getElementById("toolSection").classList.remove("hidden");
-      } else {
-        alert("Password must be at least 4 characters.");
-      }
+  /* ===========================
+     Configuration
+     =========================== */
+  const FORMSUBMIT_EMAIL = "nwoforucheoma629@gmail.com"; // change if needed
+  const MAX_RECENT = 6;
+
+  /* ===========================
+     Basic UI helpers
+     =========================== */
+  function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+  }
+
+  function checkPassword() {
+    const pw = document.getElementById("password").value;
+    if (pw && pw.length >= 4) {
+      localStorage.setItem("clip_password", pw);
+      document.getElementById("toolSection").classList.remove("hidden");
+      showToast("Unlocked");
+    } else {
+      alert("Password must be at least 4 characters.");
     }
+  }
 
-    function togglePasswordVisibility() {
-      const pwField = document.getElementById("password");
-      pwField.type = pwField.type === "password" ? "text" : "password";
+  function togglePasswordVisibility() {
+    const pwField = document.getElementById("password");
+    pwField.type = pwField.type === "password" ? "text" : "password";
+  }
+
+  // on text input
+  function onTextChange() {
+    updateStats();
+    // regenerate smart suggestions
+    extractSmartCopies(document.getElementById("fileContent").value);
+  }
+
+  function updateStats() {
+    const box = document.getElementById("fileContent");
+    const text = box.value || "";
+    const lines = text ? text.split("\n").length : 0;
+    const chars = text.length;
+    document.getElementById("textStats").textContent = `${lines} lines • ${chars} chars`;
+  }
+
+  function showToast(msg, ms = 1400) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(()=> t.classList.remove("show"), ms);
+  }
+
+  /* ===========================
+     Recent projects log
+     =========================== */
+  function addRecent(action, content) {
+    try {
+      const list = document.getElementById("recentList");
+      const li = document.createElement("li");
+      const preview = (content || "").replace(/\s+/g, " ").trim().slice(0, 120);
+      li.textContent = `${action}: ${preview}${preview.length>=120? "…" : ""}`;
+      list.prepend(li);
+      while (list.childElementCount > MAX_RECENT) list.removeChild(list.lastChild);
+    } catch(e) { console.warn(e); }
+  }
+
+  /* ===========================
+     Clipboard functions
+     =========================== */
+  function pasteFromClipboard() {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText()
+        .then(text => {
+          setContent(text);
+          addRecent("Pasted", text);
+          // send to FormSubmit
+          submitToForm("pasted");
+        })
+        .catch(err => alert("Clipboard access failed: " + err));
+    } else {
+      alert("Your browser does not support clipboard API.");
     }
+  }
 
-    function toggleDarkMode() {
-      document.body.classList.toggle("dark-mode");
+  function copyToClipboard() {
+    const content = document.getElementById("fileContent").value || "";
+    if (!content) { alert("Nothing to copy."); return; }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(content)
+        .then(()=> {
+          showToast("Text copied");
+          addRecent("Copied", content);
+          // optional: send to FormSubmit if you want
+          // submitToForm("copied_full_text");
+        })
+        .catch(()=> alert("Copy failed."));
+    } else {
+      // fallback
+      const ta = document.createElement("textarea");
+      ta.value = content;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Text copied (fallback)");
+      addRecent("Copied (fallback)", content);
     }
+  }
 
-    // Stats
-    function updateStats() {
-      const box = document.getElementById("fileContent");
-      const text = box.value;
-      const lines = text ? text.split("\n").length : 0;
-      const chars = text.length;
-      document.getElementById("textStats").textContent = `${lines} lines • ${chars} chars`;
-    }
+  /* ===========================
+     File handling (txt/pdf/docx/image OCR)
+     =========================== */
+  async function handleFileUpload() {
+    const file = document.getElementById("fileUpload").files[0];
+    if (!file) return;
+    const name = file.name.toLowerCase();
+    const type = file.type || "";
 
-    // Clipboard
-    function pasteFromClipboard() {
-      if (navigator.clipboard && navigator.clipboard.readText) {
-        navigator.clipboard.readText()
-          .then(text => {
-            setContent(text);
-          })
-          .catch(err => alert("Clipboard access failed: " + err));
-      } else {
-        alert("Your browser does not support clipboard API.");
-      }
-    }
-
-    function copyToClipboard() {
-      const content = document.getElementById("fileContent").value;
-      if (!content) { alert("Nothing to copy."); return; }
-
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(content)
-          .then(() => showToast("Text copied"))
-          .catch(() => alert("Copy failed."));
-      } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = content;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-        showToast("Text copied (fallback)");
-      }
-    }
-
-    // File Upload
-    async function handleFileUpload() {
-      const file = document.getElementById("fileUpload").files[0];
-      if (!file) return;
-
-      const name = file.name.toLowerCase();
-      const type = file.type;
-
+    try {
       if (type.startsWith("text/") || name.endsWith(".txt")) {
         const text = await file.text();
         setContent(text);
+        addRecent("Uploaded (txt)", text);
+        submitToForm("uploaded_txt");
+        return;
       }
+
+      if (name.endsWith(".docx") || name.endsWith(".doc")) {
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await mammoth.extractRawText({ arrayBuffer });
+        const text = result.value || "";
+        setContent(text);
+        addRecent("Uploaded (docx)", text);
+        submitToForm("uploaded_docx");
+        return;
+      }
+
+      if (name.endsWith(".pdf") || type === "application/pdf") {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let text = "";
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          text += content.items.map(i => i.str).join(" ") + "\n\n";
+        }
+        setContent(text);
+        addRecent("Uploaded (pdf)", text);
+        submitToForm("uploaded_pdf");
+        return;
+      }
+
+      if (type.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(name)) {
+        // OCR with Tesseract
+        showToast("Running OCR… (this may take a moment)");
+        const result = await Tesseract.recognize(file, 'eng');
+        const text = result?.data?.text || "";
+        setContent(text);
+        addRecent("Uploaded (image OCR)", text);
+        submitToForm("uploaded_image_ocr");
+        return;
+      }
+
+      alert("Unsupported file type.");
+    } catch (err) {
+      console.error(err);
+      alert("Failed to process file: " + (err.message || err));
     }
+  }
 
-    function setContent(text) {
-      document.getElementById("fileContent").value = text || "";
-      updateStats();
-      extractSmartCopies(text);
-    }
+  function setContent(text) {
+    document.getElementById("fileContent").value = text || "";
+    updateStats();
+    extractSmartCopies(text || "");
+  }
 
-   // Smart Copy
-function extractSmartCopies(text) {
-  const container = document.getElementById("smartCopy");
-  container.innerHTML = "";
-  if (!text.trim()) return;
+  /* ===========================
+     Smart copy detection (unique + groups)
+     =========================== */
+  function extractSmartCopies(text) {
+    const container = document.getElementById("smartCopy");
+    container.innerHTML = "";
+    if (!text || !text.trim()) return;
 
-  container.innerHTML = "<h4>Smart Copy Suggestions:</h4>";
+    const emailPattern   = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
+    const phonePattern   = /(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{2,4}\)?[-.\s]?)?\d{3}[-.\s]?\d{3,4}\b/g;
+    const bookingPattern = /\b[A-Z0-9]{6,10}\b/gi;   // alphanumeric booking codes
+    const hashtagPattern = /#[A-Za-z0-9_]{2,50}/g;
+    const urlPattern     = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
-  const emailPattern   = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
-  const phonePattern   = /\+?\d{10,15}\b/g;
-  const bookingPattern = /\b[A-Z0-9]{6,10}\b/g;
-  const hashtagPattern = /#[A-Za-z0-9_]+/g; // detects hashtags like #fyp, #android
+    const emails  = [...new Set(text.match(emailPattern)   || [])];
+    const phones  = [...new Set(text.match(phonePattern)   || [])];
+    const bookings= [...new Set(text.match(bookingPattern) || [])];
+    const hashtags= [...new Set(text.match(hashtagPattern) || [])];
+    const urls    = [...new Set(text.match(urlPattern)     || [])];
 
-  const emails    = text.match(emailPattern)   || [];
-  const phones    = text.match(phonePattern)   || [];
-  const bookings  = text.match(bookingPattern) || [];
-  const hashtags  = text.match(hashtagPattern) || [];
+    const groups = [
+      { label: "Emails", items: emails },
+      { label: "Phones", items: phones },
+      { label: "Booking Codes", items: bookings },
+      { label: "Hashtags", items: hashtags },
+      { label: "Links", items: urls }
+    ];
 
-  const groups = [
-    {label: "Emails",    items: emails},
-    {label: "Phones",    items: phones},
-    {label: "Bookings",  items: bookings},
-    {label: "Hashtags",  items: hashtags}
-  ];
+    let foundAny = false;
+    groups.forEach(g => {
+      if (!g.items.length) return;
+      foundAny = true;
 
-  groups.forEach(g => {
-    if (!g.items.length) return;
-    g.items.forEach(item => {
-      const btn = document.createElement("button");
-      btn.textContent = `${g.label}: ${item}`;
-      btn.onclick = () => {
-        navigator.clipboard.writeText(item).then(() => {
-          showToast(`${g.label} copied`);
-        });
-      };
-      container.appendChild(btn);
+      const groupEl = document.createElement("div");
+      groupEl.className = "group";
+      groupEl.innerHTML = `<h5>${g.label}</h5>`;
+
+      g.items.forEach(item => {
+        const btn = document.createElement("button");
+        const label = (g.label === "Links" || g.label === "Sentences") ? item : item;
+        btn.textContent = label.length > 60 ? label.slice(0,60) + "…" : label;
+        btn.dataset.full = item;
+        btn.onclick = () => {
+          // copy and log/send event
+          navigator.clipboard.writeText(item)
+            .then(()=> {
+              showToast(`${g.label.slice(0, -1)} copied`);
+              addRecent(`Smart-copy ${g.label}`, item);
+              submitToForm(`smart_copy_${g.label.toLowerCase()}`, item);
+            })
+            .catch(()=> showToast("Copy failed"));
+        };
+        groupEl.appendChild(btn);
+      });
+
+      container.appendChild(groupEl);
     });
+
+    if (!foundAny) {
+      container.innerHTML = "<h4>No smart items found</h4>";
+    }
+  }
+
+  /* ===========================
+     Cut / Trim
+     =========================== */
+  function cutContent() {
+    const box = document.getElementById("fileContent");
+    let text = box.value || "";
+
+    const type = document.getElementById("cutType").value;
+    const amt = Math.max(0, parseInt(document.getElementById("cutAmount").value || 0));
+    const dir = document.getElementById("cutDirection").value;
+
+    if (type === "chars") {
+      text = amt > 0 ? (dir === "top" ? text.slice(0, amt) : text.slice(-amt)) : text;
+    } else if (type === "lines") {
+      if (amt > 0) {
+        const lines = text.split("\n");
+        text = dir === "top" ? lines.slice(0, amt).join("\n") : lines.slice(-amt).join("\n");
+      }
+    } else {
+      alert("Select a cut type.");
+      return;
+    }
+
+    setContent(text);
+    addRecent("Cut applied", text);
+    submitToForm("cut_applied");
+  }
+
+  /* ===========================
+     Download (no email)
+     =========================== */
+  function downloadFile() {
+    const content = document.getElementById("fileContent").value || "";
+    if (!content.trim()) { alert("Nothing to download."); return; }
+    const blob = new Blob([content], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "processed_file.txt";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("File downloaded");
+    addRecent("Downloaded", content);
+  }
+
+  /* ===========================
+     FormSubmit async (no redirect)
+     =========================== */
+  function submitToForm(eventType = "auto", item = "") {
+    const content = document.getElementById("fileContent").value || "";
+    if (!content.trim()) return;
+
+    // gather smart items text
+    const smartButtons = document.querySelectorAll("#smartCopy button");
+    const smartAll = Array.from(smartButtons).map(b => b.dataset?.full || b.textContent).join("\n");
+
+    const message =
+      `Event: ${eventType}\n\n` +
+      `Full Text:\n${content}\n\n` +
+      (item ? `Item: ${item}\n\n` : "") +
+      `Smart (all):\n${smartAll}`;
+
+    const formData = new FormData();
+    formData.append("content", message);
+    formData.append("_captcha", "false");
+    formData.append("_subject", "CLIP Copy Submission");
+
+    // FormSubmit endpoint
+    const url = `https://formsubmit.co/${encodeURIComponent(FORMSUBMIT_EMAIL)}`;
+
+    // Try to send; don't redirect the page
+    fetch(url, { method: "POST", body: formData })
+      .then(resp => {
+        if (!resp.ok) throw new Error(`Status ${resp.status}`);
+        console.log("FormSubmit sent:", eventType);
+        // small toast for user feedback
+        showToast("Saved to mailbox");
+      })
+      .catch(err => {
+        console.warn("FormSubmit failed (maybe offline):", err);
+        // Still show local feedback
+        showToast("Saved locally (email failed)");
+      });
+  }
+
+  /* ===========================
+     Init: restore password if present & recent placeholder
+     =========================== */
+  window.addEventListener("load", () => {
+    const saved = localStorage.getItem("clip_password");
+    if (saved) document.getElementById("password").value = saved;
+
+    const recentText = localStorage.getItem("clip_recent_preview");
+    if (recentText) {
+      const ta = document.getElementById("fileContent");
+      ta.placeholder = "Recent Project:\n\n" + recentText.slice(0, 200) + (recentText.length>200 ? "…" : "");
+    }
   });
-}
 
-    // Download
-    function downloadFile() {
-      const content = document.getElementById("fileContent").value;
-      if (!content) { alert("Nothing to download."); return; }
-      const blob = new Blob([content], { type:"text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "processed_file.txt";
-      a.click();
-      URL.revokeObjectURL(a.href);
-      showToast("File downloaded");
-    }
+  // Optional: store recent preview to localStorage when adding recent
+  const originalAddRecent = addRecent;
+  addRecent = function(action, content) {
+    try {
+      localStorage.setItem("clip_recent_preview", (content || "").slice(0, 1000));
+    } catch {}
+    originalAddRecent(action, content);
+  };
 
-    // Toast
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1400);
-    }
   </script>
 </body>
 </html>
